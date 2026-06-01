@@ -1,0 +1,15 @@
+{
+  "name": "kalkulator-pensiun-indonesia",
+  "version": "2.0.0",
+  "description": "Kalkulator perencanaan pensiun untuk warga Indonesia — dengan analitik dan ML",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node src/calculator.test.js",
+    "build": "mkdir -p dist && cp -r public/* dist/ && mkdir -p dist/ml dist/analytics",
+    "vercel-build": "npm run build",
+    "dev": "npx vercel dev"
+  },
+  "keywords": ["retirement", "planning", "calculator", "monte-carlo", "finance", "indonesia", "bpjs", "pensiun", "idr", "pph21", "investasi", "machine-learning", "analytics"],
+  "license": "MIT"
+}

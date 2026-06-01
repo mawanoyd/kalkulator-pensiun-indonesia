@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perencana Pensiun Indonesia</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Perencana Pensiun</h1>
+      <p class="subtitle">Kalkulator Perencanaan Pensiun untuk Warga Indonesia</p>
+    </div>
+  </header>
+
+  <nav class="tabs container">
+    <button class="tab active" data-tab="accumulation">Akumulasi Kekayaan</button>
+    <button class="tab" data-tab="withdrawal">Rencana Penarikan</button>
+    <button class="tab" data-tab="montecarlo">Simulasi Monte Carlo</button>
+    <button class="tab" data-tab="instruments">Instrumen Pensiun</button>
+    <button class="tab" data-tab="projection">Proyeksi Tahunan</button>
+  </nav>
+
+  <main class="container">
+    <!-- Tab 1: Akumulasi Kekayaan -->
+    <section id="accumulation" class="tab-content active">
+      <div class="grid">
+        <div class="card">
+          <h2>Parameter Input</h2>
+          <form id="accumulation-form">
+            <div class="form-group">
+              <label for="starting-salary">Gaji Awal per Tahun (Rp)</label>
+              <input type="number" id="starting-salary" value="120000000" min="0" step="1000000">
+            </div>
+            <div class="form-group">
+              <label for="savings-rate">Persentase Tabungan (%)</label>
+              <input type="number" id="savings-rate" value="10" min="0" max="100" step="0.5">
+            </div>
+            <div class="form-group">
+              <label for="wage-growth">Kenaikan Gaji Tahunan (%)</label>
+              <input type="number" id="wage-growth" value="5" min="0" max="20" step="0.5">
+            </div>
+            <div class="form-group">
+              <label for="investment-return">Imbal Hasil Investasi Tahunan (%)</label>
+              <input type="number" id="investment-return" value="9" min="0" max="20" step="0.5">
+            </div>
+            <div class="form-group">
+              <label for="working-years">Masa Kerja (tahun)</label>
+              <input type="number" id="working-years" value="30" min="1" max="50" step="1">
+            </div>
+            <div class="form-group">
+              <label for="existing-balance">Saldo Investasi yang Ada (Rp) <span class="optional">opsional</span></label>
+              <input type="number" id="existing-balance" value="0" min="0" step="1000000">
+            </div>
+            <button type="submit" class="btn btn-primary">Hitung</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Hasil</h2>
+          <div id="accumulation-results" class="results">
+            <div class="result-item">
+              <span class="label">Total Portofolio Pensiun</span>
+              <span class="value" id="final-balance">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Gaji Akhir Tahun</span>
+              <span class="value" id="final-salary">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Total Kontribusi</span>
+              <span class="value" id="total-contributions">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Pertumbuhan Investasi</span>
+              <span class="value" id="investment-growth">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Kelipatan Gaji</span>
+              <span class="value" id="salary-multiple">-</span>
+            </div>
+            <div class="result-item" id="adjusted-rate-row" style="display:none">
+              <span class="label">Persentase Tabungan Tersesuaikan</span>
+              <span class="value" id="adjusted-rate">-</span>
+            </div>
+          </div>
+
+          <div class="card reverse-calc">
+            <h3>Hitung Balik: Target Saldo Pensiun</h3>
+            <div class="form-group inline">
+              <label for="target-balance">Target Saldo (Rp)</label>
+              <input type="number" id="target-balance" value="2000000000" min="0" step="100000000">
+              <button id="calc-required-rate" class="btn btn-secondary">Hitung</button>
+            </div>
+            <div class="result-item">
+              <span class="label">Persentase Tabungan yang Dibutuhkan</span>
+              <span class="value" id="required-rate">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Rencana Penarikan -->
+    <section id="withdrawal" class="tab-content">
+      <div class="grid">
+        <div class="card">
+          <h2>Parameter Penarikan</h2>
+          <form id="withdrawal-form">
+            <div class="form-group">
+              <label for="retirement-portfolio">Portofolio Pensiun (Rp)</label>
+              <input type="number" id="retirement-portfolio" value="2045776000" min="0" step="10000000">
+            </div>
+            <div class="form-group">
+              <label for="withdrawal-pct">Penarikan (% dari Gaji Akhir)</label>
+              <input type="number" id="withdrawal-pct" value="40" min="0" max="100" step="1">
+            </div>
+            <div class="form-group">
+              <label for="final-salary-wd">Gaji Akhir Saat Pensiun (Rp)</label>
+              <input type="number" id="final-salary-wd" value="307333000" min="0" step="1000000">
+            </div>
+            <div class="form-group">
+              <label for="wd-inflation">Tingkat Inflasi (%)</label>
+              <input type="number" id="wd-inflation" value="3.5" min="0" max="10" step="0.5">
+            </div>
+            <div class="form-group">
+              <label for="wd-return">Imbal Hasil Investasi (%)</label>
+              <input type="number" id="wd-return" value="7" min="0" max="20" step="0.5">
+            </div>
+            <button type="submit" class="btn btn-primary">Hitung Durasi</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Hasil Penarikan</h2>
+          <div id="withdrawal-results" class="results">
+            <div class="result-item">
+              <span class="label">Portofolio Bertahan</span>
+              <span class="value" id="wd-years">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Berkelanjutan?</span>
+              <span class="value" id="wd-sustainable">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Penarikan Tahun Pertama</span>
+              <span class="value" id="wd-amount">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Tingkat Maksimum Berkelanjutan</span>
+              <span class="value" id="wd-max-rate">-</span>
+            </div>
+          </div>
+
+          <div class="card reverse-calc">
+            <h3>Tingkat Penarikan Aman</h3>
+            <div class="form-group">
+              <label for="safe-years">Portofolio Harus Bertahan (tahun)</label>
+              <input type="number" id="safe-years" value="25" min="1" max="50" step="1">
+            </div>
+            <button id="calc-safe-rate" class="btn btn-secondary">Hitung Tingkat Aman</button>
+            <div class="result-item">
+              <span class="label">Penarikan Aman (%)</span>
+              <span class="value" id="safe-rate-result">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Penarikan Maks Tahun Pertama (Rp)</span>
+              <span class="value" id="safe-amount-result">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Simulasi Monte Carlo -->
+    <section id="montecarlo" class="tab-content">
+      <div class="grid">
+        <div class="card">
+          <h2>Parameter Simulasi</h2>
+          <form id="montecarlo-form">
+            <div class="form-group">
+              <label for="mc-portfolio">Portofolio Awal (Rp)</label>
+              <input type="number" id="mc-portfolio" value="2000000000" min="0" step="100000000">
+            </div>
+            <div class="form-group">
+              <label for="mc-contribution">Kontribusi Tahunan (Rp)</label>
+              <input type="number" id="mc-contribution" value="0" min="0" step="1000000">
+            </div>
+            <div class="form-group">
+              <label for="mc-years">Jangka Waktu (tahun)</label>
+              <input type="number" id="mc-years" value="25" min="1" max="50" step="1">
+            </div>
+            <div class="form-group">
+              <label for="mc-withdrawal">Tingkat Penarikan (%)</label>
+              <input type="number" id="mc-withdrawal" value="4" min="0" max="20" step="0.5">
+            </div>
+            <div class="form-group">
+              <label for="mc-inflation">Inflasi (%)</label>
+              <input type="number" id="mc-inflation" value="3.5" min="0" max="10" step="0.5">
+            </div>
+            <div class="form-group">
+              <label for="mc-return">Imbal Hasil Tahunan (%)</label>
+              <input type="number" id="mc-return" value="7" min="0" max="20" step="0.5">
+            </div>
+            <div class="form-group">
+              <label for="mc-stddev">Standar Deviasi (%)</label>
+              <input type="number" id="mc-stddev" value="10" min="1" max="30" step="1">
+            </div>
+            <div class="form-group">
+              <label for="mc-iterations">Jumlah Iterasi</label>
+              <select id="mc-iterations">
+                <option value="1000" selected>1.000</option>
+                <option value="5000">5.000</option>
+                <option value="10000">10.000</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Jalankan Simulasi</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Hasil Simulasi</h2>
+          <div id="montecarlo-results" class="results">
+            <div class="result-item highlight">
+              <span class="label">Probabilitas Keberhasilan</span>
+              <span class="value" id="mc-success-rate">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Iterasi</span>
+              <span class="value" id="mc-iterations-result">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Median Portofolio Akhir</span>
+              <span class="value" id="mc-median">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Persentil ke-10</span>
+              <span class="value" id="mc-p10">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Persentil ke-90</span>
+              <span class="value" id="mc-p90">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Skenario Terburuk</span>
+              <span class="value" id="mc-worst">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Skenario Terbaik</span>
+              <span class="value" id="mc-best">-</span>
+            </div>
+          </div>
+          <p class="disclaimer">Simulasi Monte Carlo menggunakan pengambilan acak. Hasil bervariasi antar putaran dan bersifat ilustratif, bukan prediksi.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Instrumen Pensiun Indonesia -->
+    <section id="instruments" class="tab-content">
+      <div class="grid">
+        <!-- BPJS Calculator -->
+        <div class="card">
+          <h2>Kalkulator BPJS Ketenagakerjaan</h2>
+          <p class="info-text">Berdasarkan UU No. 24 Tahun 2011. Iuran JHT: 2% karyawan + 3,7% pemberi kerja. Iuran JP: 1% karyawan + 2% pemberi kerja.</p>
+          <form id="bpjs-form">
+            <div class="form-group">
+              <label for="bpjs-salary">Gaji Bulanan (Rp)</label>
+              <input type="number" id="bpjs-salary" value="10000000" min="0" step="500000">
+              <span class="info-note">Maksimum dasar perhitungan: Rp 12.113.678/bulan (2024)</span>
+            </div>
+            <div class="form-group">
+              <label for="bpjs-years">Masa Kerja (tahun)</label>
+              <input type="number" id="bpjs-years" value="30" min="1" max="50" step="1">
+            </div>
+            <div class="form-group">
+              <label for="bpjs-return">Imbal Hasil JHT (%)</label>
+              <input type="number" id="bpjs-return" value="5" min="0" max="10" step="0.5">
+            </div>
+            <button type="submit" class="btn btn-primary">Hitung BPJS</button>
+          </form>
+
+          <div id="bpjs-results" class="results" style="margin-top: 1rem;">
+            <div class="result-item">
+              <span class="label">Iuran JHT Karyawan/bln</span>
+              <span class="value" id="bpjs-jht-emp">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Iuran JP Karyawan/bln</span>
+              <span class="value" id="bpjs-jp-emp">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Iuran JHT Pemberi Kerja/bln</span>
+              <span class="value" id="bpjs-jht-er">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Iuran JP Pemberi Kerja/bln</span>
+              <span class="value" id="bpjs-jp-er">-</span>
+            </div>
+            <div class="result-item highlight">
+              <span class="label">Saldo JHT Saat Pensiun</span>
+              <span class="value" id="bpjs-jht-balance">-</span>
+            </div>
+            <div class="result-item highlight">
+              <span class="label">Saldo JP Saat Pensiun</span>
+              <span class="value" id="bpjs-jp-balance">-</span>
+            </div>
+            <div class="result-item" id="bpjs-capped-row" style="display:none">
+              <span class="label">Gaji Dibatasi (melebihi ceiling)</span>
+              <span class="value" id="bpjs-capped">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PPh 21 Calculator -->
+        <div class="card">
+          <h2>Estimasi PPh 21</h2>
+          <p class="info-text">Estimasi sederhana berdasarkan UU HPP. Tidak termasuk potongan lain seperti BPJS Kesehatan.</p>
+          <form id="pph-form">
+            <div class="form-group">
+              <label for="pph-income">Penghasilan Bruto per Tahun (Rp)</label>
+              <input type="number" id="pph-income" value="120000000" min="0" step="1000000">
+            </div>
+            <div class="form-group">
+              <label for="pph-status">Status PTKP</label>
+              <select id="pph-status">
+                <option value="TK/0" selected>TK/0 - Tidak Kawin, tanpa tanggungan</option>
+                <option value="TK/1">TK/1 - Tidak Kawin, 1 tanggungan</option>
+                <option value="TK/2">TK/2 - Tidak Kawin, 2 tanggungan</option>
+                <option value="TK/3">TK/3 - Tidak Kawin, 3 tanggungan</option>
+                <option value="K/0">K/0 - Kawin, tanpa tanggungan</option>
+                <option value="K/1">K/1 - Kawin, 1 tanggungan</option>
+                <option value="K/2">K/2 - Kawin, 2 tanggungan</option>
+                <option value="K/3">K/3 - Kawin, 3 tanggungan</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Hitung PPh 21</button>
+          </form>
+
+          <div id="pph-results" class="results" style="margin-top: 1rem;">
+            <div class="result-item">
+              <span class="label">PTKP</span>
+              <span class="value" id="pph-ptkp">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Penghasilan Kena Pajak</span>
+              <span class="value" id="pph-taxable">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">PPh 21 per Tahun</span>
+              <span class="value" id="pph-annual">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">PPh 21 per Bulan</span>
+              <span class="value" id="pph-monthly">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Tarif Efektif</span>
+              <span class="value" id="pph-effective">-</span>
+            </div>
+            <div class="result-item highlight">
+              <span class="label">Take Home Pay per Tahun</span>
+              <span class="value" id="pph-takehome">-</span>
+            </div>
+            <div class="result-item highlight">
+              <span class="label">Take Home Pay per Bulan</span>
+              <span class="value" id="pph-takehome-monthly">-</span>
+            </div>
+          </div>
+
+          <div id="pph-brackets" class="bracket-table" style="margin-top: 1rem;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Lapisan Penghasilan</th>
+                  <th>Tarif</th>
+                  <th>Kena Pajak</th>
+                  <th>Pajak</th>
+                </tr>
+              </thead>
+              <tbody id="pph-bracket-tbody">
+                <tr><td colspan="4">Klik "Hitung PPh 21" untuk melihat detail</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Deposit Tax Calculator -->
+        <div class="card">
+          <h2>Kalkulator Pajak Deposito</h2>
+          <p class="info-text">Pajak final deposito: 20% dari bunga bruto.</p>
+          <form id="deposit-form">
+            <div class="form-group">
+              <label for="deposit-principal">Pokok Deposito (Rp)</label>
+              <input type="number" id="deposit-principal" value="100000000" min="0" step="1000000">
+            </div>
+            <div class="form-group">
+              <label for="deposit-rate">Suku Bunga Tahunan (%)</label>
+              <input type="number" id="deposit-rate" value="5" min="0" max="15" step="0.25">
+            </div>
+            <div class="form-group">
+              <label for="deposit-months">Jangka Waktu (bulan)</label>
+              <input type="number" id="deposit-months" value="12" min="1" max="60" step="1">
+            </div>
+            <button type="submit" class="btn btn-primary">Hitung</button>
+          </form>
+
+          <div id="deposit-results" class="results" style="margin-top: 1rem;">
+            <div class="result-item">
+              <span class="label">Bunga Bruto</span>
+              <span class="value" id="deposit-gross">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Pajak (20%)</span>
+              <span class="value" id="deposit-tax">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Bunga Bersih</span>
+              <span class="value" id="deposit-net">-</span>
+            </div>
+            <div class="result-item highlight">
+              <span class="label">Total Setelah Pajak</span>
+              <span class="value" id="deposit-total">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Suku Bunga Efektif (setelah pajak)</span>
+              <span class="value" id="deposit-effective">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Asset Allocation Comparison -->
+      <div class="grid" style="margin-top: 1.5rem;">
+        <div class="card">
+          <h2>Perbandingan Alokasi Investasi</h2>
+          <form id="allocation-form">
+            <div class="form-group">
+              <label for="alloc-portfolio">Portofolio Awal (Rp)</label>
+              <input type="number" id="alloc-portfolio" value="2000000000" min="0" step="100000000">
+            </div>
+            <div class="form-group">
+              <label for="alloc-years">Jangka Waktu (tahun)</label>
+              <input type="number" id="alloc-years" value="25" min="1" max="50" step="1">
+            </div>
+            <div class="form-group">
+              <label for="alloc-withdrawal">Tingkat Penarikan (%)</label>
+              <input type="number" id="alloc-withdrawal" value="4" min="0" max="20" step="0.5">
+            </div>
+            <div class="form-group">
+              <label for="alloc-inflation">Inflasi (%)</label>
+              <input type="number" id="alloc-inflation" value="3.5" min="0" max="10" step="0.5">
+            </div>
+            <div class="form-group">
+              <label for="alloc-iterations">Iterasi per Skenario</label>
+              <select id="alloc-iterations">
+                <option value="1000" selected>1.000</option>
+                <option value="5000">5.000</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Bandingkan Alokasi</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Hasil per Alokasi</h2>
+          <div id="allocation-results" class="allocation-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Alokasi</th>
+                  <th>Imbal Hasil</th>
+                  <th>Std Dev</th>
+                  <th>Keberhasilan</th>
+                  <th>Median Akhir</th>
+                </tr>
+              </thead>
+              <tbody id="allocation-tbody">
+                <tr><td colspan="5">Klik "Bandingkan" untuk menjalankan simulasi</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="disclaimer">Alokasi berdasarkan profil instrumen investasi Indonesia. Hasil bersifat ilustratif.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 5: Proyeksi Tahunan -->
+    <section id="projection" class="tab-content">
+      <div class="grid">
+        <div class="card">
+          <h2>Parameter Proyeksi</h2>
+          <form id="projection-form">
+            <div class="form-group">
+              <label for="proj-salary">Gaji Awal per Tahun (Rp)</label>
+              <input type="number" id="proj-salary" value="120000000" min="0" step="1000000">
+            </div>
+            <div class="form-group">
+              <label for="proj-savings">Persentase Tabungan (%)</label>
+              <input type="number" id="proj-savings" value="10" min="0" max="100" step="0.5">
+            </div>
+            <div class="form-group">
+              <label for="proj-wage">Kenaikan Gaji (%)</label>
+              <input type="number" id="proj-wage" value="5" min="0" max="20" step="0.5">
+            </div>
+            <div class="form-group">
+              <label for="proj-return">Imbal Hasil Investasi (%)</label>
+              <input type="number" id="proj-return" value="9" min="0" max="20" step="0.5">
+            </div>
+            <div class="form-group">
+              <label for="proj-years">Masa Kerja (tahun)</label>
+              <input type="number" id="proj-years" value="30" min="1" max="50" step="1">
+            </div>
+            <div class="form-group">
+              <label for="proj-existing">Saldo Investasi yang Ada (Rp)</label>
+              <input type="number" id="proj-existing" value="0" min="0" step="1000000">
+            </div>
+            <h3>Fase Pensiun</h3>
+            <div class="form-group">
+              <label for="proj-retire-years">Masa Pensiun (tahun)</label>
+              <input type="number" id="proj-retire-years" value="25" min="0" max="40" step="1">
+            </div>
+            <div class="form-group">
+              <label for="proj-wd-rate">Tingkat Penarikan (% dari Gaji Akhir)</label>
+              <input type="number" id="proj-wd-rate" value="40" min="0" max="100" step="1">
+            </div>
+            <div class="form-group">
+              <label for="proj-inflation">Inflasi (%)</label>
+              <input type="number" id="proj-inflation" value="3.5" min="0" max="10" step="0.5">
+            </div>
+            <button type="submit" class="btn btn-primary">Buat Proyeksi</button>
+          </form>
+        </div>
+
+        <div class="card full-width">
+          <h2>Proyeksi Tahun per Tahun</h2>
+          <div class="chart-container">
+            <canvas id="projection-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="disclaimer">Alat ini hanya untuk tujuan edukasi dan perencanaan. Ini bukan merupakan nasihat keuangan sesuai ketentuan Otoritas Jasa Keuangan (OJK). Hasil perhitungan berdasarkan asumsi sederhana dan mungkin tidak mencerminkan kondisi pasar sebenarnya. Iuran BPJS Ketenagakerjaan berdasarkan UU No. 24 Tahun 2011. Konsultasikan dengan perencana keuangan bersertifikasi OJK untuk panduan perencanaan pensiun yang personal.</p>
+      <p>Berdasarkan metodologi <a href="https://www.financialwisdomforum.org/gummy-stuff/retirement.htm" target="_blank">Gummy-Stuff Retirement Planning</a>.</p>
+    </div>
+  </footer>
+
+  <script src="calculator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

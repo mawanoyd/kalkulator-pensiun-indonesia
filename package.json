@@ -1,0 +1,10 @@
+{
+  "name": "kalkulator-pensiun-indonesia",
+  "version": "2.0.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "build": "mkdir -p dist && cp -r public/* dist/",
+    "start": "node index.js"
+  }
+}

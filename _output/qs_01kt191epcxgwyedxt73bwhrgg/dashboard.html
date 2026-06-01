@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Analitik — Perencana Pensiun</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8fafc; color: #1e293b; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
+    header { background: #2563eb; color: white; padding: 1.5rem 0; margin-bottom: 2rem; }
+    header h1 { font-size: 1.5rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .card h2 { font-size: 1.1rem; margin-bottom: 1rem; color: #64748b; }
+    .stat { font-size: 2.5rem; font-weight: 700; color: #2563eb; }
+    .stat-label { font-size: 0.875rem; color: #64748b; }
+    .bar-chart { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+    .bar-row { display: flex; align-items: center; gap: 0.75rem; }
+    .bar-label { width: 120px; font-size: 0.8rem; text-align: right; }
+    .bar { height: 24px; border-radius: 4px; background: #2563eb; min-width: 4px; display: flex; align-items: center; padding-left: 8px; color: white; font-size: 0.75rem; }
+    .bar-label-small { font-size: 0.75rem; color: #64748b; }
+    .auth-form { max-width: 400px; margin: 4rem auto; }
+    .auth-form input { width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 1rem; }
+    .btn { padding: 0.75rem 1.5rem; background: #2563eb; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    .hidden { display: none; }
+    .error { color: #dc2626; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Dashboard Analitik</h1>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Auth Section -->
+    <div id="auth-section" class="auth-form">
+      <h2 style="margin-bottom: 1rem;">Masukkan Token Admin</h2>
+      <input type="password" id="token-input" placeholder="Token akses...">
+      <button class="btn" onclick="authenticate()">Masuk</button>
+      <p id="auth-error" class="error hidden">Token tidak valid</p>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div id="dashboard-content" class="hidden">
+      <div class="grid">
+        <!-- Summary Stats -->
+        <div class="card">
+          <h2>Total Perhitungan</h2>
+          <div class="stat" id="total-calculations">0</div>
+          <div class="stat-label">Semua waktu</div>
+        </div>
+        <div class="card">
+          <h2>Sesi Aktif</h2>
+          <div class="stat" id="active-sessions">0</div>
+          <div class="stat-label">30 menit terakhir</div>
+        </div>
+        <div class="card">
+          <h2>Rata-rata Skor Kesiapan</h2>
+          <div class="stat" id="avg-readiness">0</div>
+          <div class="stat-label">dari 100</div>
+        </div>
+        <div class="card">
+          <h2>Tingkat Keberhasilan MC</h2>
+          <div class="stat" id="avg-mc-success">0%</div>
+          <div class="stat-label">Rata-rata simulasi</div>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top: 1.5rem;">
+        <!-- Tab Usage -->
+        <div class="card">
+          <h2>Penggunaan Tab</h2>
+          <div class="bar-chart" id="tab-usage-chart"></div>
+        </div>
+
+        <!-- Salary Distribution -->
+        <div class="card">
+          <h2>Distribusi Gaji</h2>
+          <div class="bar-chart" id="salary-distribution"></div>
+        </div>
+
+        <!-- Calculator Usage -->
+        <div class="card">
+          <h2>Kalkulator Paling Sering Digunakan</h2>
+          <div class="bar-chart" id="calculator-usage"></div>
+        </div>
+
+        <!-- Readiness Distribution -->
+        <div class="card">
+          <h2>Distribusi Skor Kesiapan</h2>
+          <div class="bar-chart" id="readiness-distribution"></div>
+        </div>
+      </div>
+
+      <div style="margin-top: 2rem; text-align: center;">
+        <button class="btn" onclick="refreshData()" style="margin-right: 0.5rem;">Refresh Data</button>
+        <button class="btn" onclick="exportData()" style="background: #059669;">Export JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_TOKEN = 'pensiun-admin-2024';
+    let analyticsData = {};
+
+    function authenticate() {
+      const token = document.getElementById('token-input').value;
+      if (token === ADMIN_TOKEN) {
+        document.getElementById('auth-section').classList.add('hidden');
+        document.getElementById('dashboard-content').classList.remove('hidden');
+        loadFromLocalStorage();
+      } else {
+        document.getElementById('auth-error').classList.remove('hidden');
+      }
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const data = localStorage.getItem('pensiun_analytics');
+        analyticsData = data ? JSON.parse(data) : generateMockData();
+        renderDashboard();
+      } catch (e) {
+        analyticsData = generateMockData();
+        renderDashboard();
+      }
+    }
+
+    function generateMockData() {
+      return {
+        totalCalculations: 1247,
+        activeSessions: 23,
+        avgReadiness: 62,
+        avgMcSuccess: 78.5,
+        tabUsage: [
+          { name: 'Akumulasi', count: 856 },
+          { name: 'Penarikan', count: 432 },
+          { name: 'Monte Carlo', count: 312 },
+          { name: 'Instrumen', count: 567 },
+          { name: 'Proyeksi', count: 289 },
+          { name: 'Analisis ML', count: 178 }
+        ],
+        salaryDistribution: [
+          { range: '< Rp 50jt', count: 89 },
+          { range: 'Rp 50-100jt', count: 234 },
+          { range: 'Rp 100-200jt', count: 456 },
+          { range: 'Rp 200-500jt', count: 312 },
+          { range: '> Rp 500jt', count: 156 }
+        ],
+        calculatorUsage: [
+          { name: 'Akumulasi Kekayaan', count: 856 },
+          { name: 'BPJS Ketenagakerjaan', count: 423 },
+          { name: 'PPh 21', count: 345 },
+          { name: 'Pajak Deposito', count: 189 },
+          { name: 'Monte Carlo', count: 312 }
+        ],
+        readinessDistribution: [
+          { range: '0-20', count: 45 },
+          { range: '20-40', count: 123 },
+          { range: '40-60', count: 312 },
+          { range: '60-80', count: 456 },
+          { range: '80-100', count: 198 }
+        ]
+      };
+    }
+
+    function renderDashboard() {
+      const d = analyticsData;
+      document.getElementById('total-calculations').textContent = d.totalCalculations.toLocaleString('id-ID');
+      document.getElementById('active-sessions').textContent = d.activeSessions;
+      document.getElementById('avg-readiness').textContent = d.avgReadiness;
+      document.getElementById('avg-mc-success').textContent = d.avgMcSuccess + '%';
+
+      renderBarChart('tab-usage-chart', d.tabUsage, 856);
+      renderBarChart('salary-distribution', d.salaryDistribution, 456);
+      renderBarChart('calculator-usage', d.calculatorUsage, 856);
+      renderBarChart('readiness-distribution', d.readinessDistribution, 456);
+    }
+
+    function renderBarChart(containerId, data, maxVal) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = data.map(item => {
+        const width = Math.max(4, (item.count / maxVal) * 200);
+        return `
+          <div class="bar-row">
+            <div class="bar-label">${item.name || item.range}</div>
+            <div class="bar" style="width: ${width}px">${item.count}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function refreshData() {
+      loadFromLocalStorage();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(analyticsData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'pensiun-analytics-' + new Date().toISOString().split('T')[0] + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>

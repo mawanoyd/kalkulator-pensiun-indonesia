@@ -1,0 +1,12 @@
+{
+  "name": "kalkulator-pensiun-indonesia",
+  "version": "1.0.0",
+  "description": "Kalkulator perencanaan pensiun untuk warga Indonesia",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node src/calculator.test.js"
+  },
+  "keywords": ["retirement", "planning", "calculator", "monte-carlo", "finance", "indonesia", "bpjs", "pensiun", "idr", "pph21", "investasi"],
+  "license": "MIT"
+}
